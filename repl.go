@@ -14,33 +14,52 @@ func startRepl() {
 	
 		scanner.Scan()
 		text := scanner.Text()
+
 		cleaned := cleanInput(text)
 		if len(cleaned) == 0 {
 			continue
 		}
 		
-		command := cleaned[0]
-
-		switch command {
-		case "help":
-			fmt.Println("Welcome to the Pokedex help menu:")
-			fmt.Println("Here are your available commands:")
-			fmt.Println(" - help")
-			fmt.Println(" - exit")
-			fmt.Println("")
-		case "exit":
-			os.Exit(0)
-		default:
-			fmt.Println("invalid command")
-
+		commandName := cleaned[0]
+		
+		command, exists := getCommands()[commandName]
+		if exists {
+			err := command.callback()
+			if err != nil {
+				fmt.Println(err)
+			}
+			continue
+		} else {
+			fmt.Println("Unknown command")
+			continue
 		}
-
-		fmt.Printf("Your command was: %s\n", cleaned[0])
 	}
 }
+
 
 func cleanInput(text string) []string {
 	output := strings.ToLower(text)
 	words := strings.Fields(output)
 	return words
+}
+
+type cliCommand struct {
+	name		string
+	description 	string
+	callback	func() error
+}
+
+func getCommands() map[string]cliCommand {
+	return map[string]cliCommand{
+		"help": {
+			name: 		"help",
+			description: 	"Displays a help message",
+			callback: 	commandHelp,
+		},
+		"exit": {
+			name: 		"exit",
+			description: 	"Exit the Pokedex",
+			callback: 	commandExit,
+		},
+	}
 }
