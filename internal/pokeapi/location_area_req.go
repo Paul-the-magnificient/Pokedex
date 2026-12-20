@@ -1,5 +1,11 @@
 package pokeapi
 
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+)
 
 func (c *Client) ListLocationAreas() (LocationAreaResp, error) {
 	endpoint = "/location-area"
